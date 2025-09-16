@@ -1,0 +1,1452 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إدارة عملاء الأسطوانات</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --secondary-color: #2ecc71;
+            --danger-color: #e74c3c;
+            --warning-color: #f39c12;
+            --dark-color: #34495e;
+            --light-color: #ecf0f1;
+            --text-color: #2c3e50;
+            --background-color: #f8f9fa;
+            --card-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: var(--background-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 15px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary-color), var(--dark-color));
+            color: white;
+            padding: 15px 0;
+            text-align: center;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            box-shadow: var(--card-shadow);
+            position: relative;
+        }
+        
+        .tabs {
+            display: flex;
+            background-color: white;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            box-shadow: var(--card-shadow);
+            flex-wrap: wrap;
+        }
+        
+        .tab {
+            padding: 15px 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            flex: 1;
+            min-width: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .tab.active {
+            background-color: var(--primary-color);
+            color: white;
+            font-weight: bold;
+        }
+        
+        .tab:hover:not(.active) {
+            background-color: #d6dbdf;
+        }
+        
+        .content-section {
+            display: none;
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 20px;
+        }
+        
+        .content-section.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: var(--dark-color);
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border 0.3s;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--primary-color);
+            outline: none;
+        }
+        
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 5px;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        button:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+        
+        button.danger {
+            background-color: var(--danger-color);
+        }
+        
+        button.success {
+            background-color: var(--secondary-color);
+        }
+        
+        button.warning {
+            background-color: var(--warning-color);
+        }
+        
+        .table-container {
+            overflow-x: auto;
+            margin-top: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 600px;
+        }
+        
+        table, th, td {
+            border: 1px solid #e0e0e0;
+        }
+        
+        th, td {
+            padding: 12px;
+            text-align: center;
+        }
+        
+        th {
+            background-color: var(--light-color);
+            color: var(--dark-color);
+            font-weight: bold;
+        }
+        
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        
+        tr:hover {
+            background-color: #f0f7ff;
+        }
+        
+        .login-container {
+            max-width: 400px;
+            margin: 80px auto;
+            padding: 30px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: var(--card-shadow);
+        }
+        
+        .stats-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-box {
+            flex: 1;
+            min-width: 200px;
+            background: linear-gradient(135deg, #6a89cc, #4a69bd);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: var(--card-shadow);
+            text-align: center;
+        }
+        
+        .stat-box:nth-child(2) {
+            background: linear-gradient(135deg, #78e08f, #38ada9);
+        }
+        
+        .stat-box:nth-child(3) {
+            background: linear-gradient(135deg, #f6b93b, #e55039);
+        }
+        
+        .stat-box:nth-child(4) {
+            background: linear-gradient(135deg, #fd79a8, #e84393);
+        }
+        
+        .stat-value {
+            font-size: 28px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        .card {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: var(--card-shadow);
+        }
+        
+        .card-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: var(--dark-color);
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--light-color);
+        }
+        
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .form-row .form-group {
+            flex: 1;
+            min-width: 250px;
+            margin-bottom: 0;
+        }
+        
+        .mobile-actions {
+            display: none;
+        }
+        
+        .status-badge {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        
+        .status-reserved {
+            background-color: #ffeaa7;
+            color: #d35400;
+        }
+        
+        .status-delivered {
+            background-color: #d1f7c4;
+            color: #27ae60;
+        }
+        
+        @media (max-width: 768px) {
+            .tabs {
+                flex-direction: row;
+                overflow-x: auto;
+                flex-wrap: nowrap;
+            }
+            
+            .tab {
+                min-width: 120px;
+                padding: 12px 15px;
+                font-size: 14px;
+            }
+            
+            .tab i {
+                font-size: 18px;
+            }
+            
+            .tab span {
+                display: none;
+            }
+            
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+            
+            .stats-container {
+                flex-direction: column;
+            }
+            
+            .stat-box {
+                min-width: 100%;
+            }
+            
+            .desktop-actions {
+                display: none;
+            }
+            
+            .mobile-actions {
+                display: flex;
+                justify-content: center;
+                margin-top: 10px;
+            }
+            
+            .mobile-actions button {
+                padding: 8px 12px;
+                font-size: 14px;
+            }
+            
+            table {
+                min-width: 100%;
+            }
+            
+            th, td {
+                padding: 8px;
+                font-size: 14px;
+            }
+            
+            .container {
+                padding: 10px;
+            }
+            
+            .content-section {
+                padding: 15px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .login-container {
+                margin: 40px 15px;
+                padding: 20px;
+            }
+            
+            button {
+                width: 100%;
+                margin: 5px 0;
+                justify-content: center;
+            }
+            
+            header h1 {
+                font-size: 22px;
+                padding: 0 40px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="loginPage" class="login-container">
+        <h2 style="text-align: center; margin-bottom: 20px; color: var(--dark-color);">
+            <i class="fas fa-gas-pump"></i> تسجيل الدخول
+        </h2>
+        <div class="form-group">
+            <label for="username"><i class="fas fa-user"></i> اسم المستخدم:</label>
+            <input type="text" id="username" required>
+        </div>
+        <div class="form-group">
+            <label for="password"><i class="fas fa-lock"></i> كلمة المرور:</label>
+            <input type="password" id="password" required>
+        </div>
+        <button onclick="login()" style="width: 100%;">
+            <i class="fas fa-sign-in-alt"></i> دخول
+        </button>
+    </div>
+
+    <div id="mainSystem" style="display: none;">
+        <header>
+            <h1><i class="fas fa-gas-pump"></i> نظام إدارة عملاء الأسطوانات</h1>
+            <button onclick="logout()" style="position: absolute; left: 20px; top: 15px;">
+                <i class="fas fa-sign-out-alt"></i> تسجيل الخروج
+            </button>
+        </header>
+
+        <div class="container">
+            <div class="tabs">
+                <div class="tab active" onclick="switchTab('dashboard')">
+                    <i class="fas fa-tachometer-alt"></i> <span>لوحة التحكم</span>
+                </div>
+                <div class="tab" onclick="switchTab('regions')">
+                    <i class="fas fa-map-marker-alt"></i> <span>إدارة المناطق</span>
+                </div>
+                <div class="tab" onclick="switchTab('customers')">
+                    <i class="fas fa-users"></i> <span>إدارة العملاء</span>
+                </div>
+                <div class="tab" onclick="switchTab('inventory')">
+                    <i class="fas fa-warehouse"></i> <span>إدارة المخزون</span>
+                </div>
+                <div class="tab" onclick="switchTab('reports')">
+                    <i class="fas fa-chart-bar"></i> <span>التقارير</span>
+                </div>
+                <div class="tab" onclick="switchTab('users')">
+                    <i class="fas fa-user-cog"></i> <span>إدارة المستخدمين</span>
+                </div>
+            </div>
+
+            <!-- لوحة التحكم -->
+            <div id="dashboard" class="content-section active">
+                <h2><i class="fas fa-tachometer-alt"></i> لوحة التحكم</h2>
+                <div class="stats-container">
+                    <div class="stat-box">
+                        <h3><i class="fas fa-users"></i> إجمالي العملاء</h3>
+                        <p class="stat-value" id="totalCustomers">0</p>
+                    </div>
+                    <div class="stat-box">
+                        <h3><i class="fas fa-gas-pump"></i> الأسطوانات الفارغة</h3>
+                        <p class="stat-value" id="emptyCylinders">0</p>
+                    </div>
+                    <div class="stat-box">
+                        <h3><i class="fas fa-fire"></i> الأسطوانات المليان</h3>
+                        <p class="stat-value" id="fullCylinders">0</p>
+                    </div>
+                    <div class="stat-box">
+                        <h3><i class="fas fa-money-bill-wave"></i> إجمالي المبيعات</h3>
+                        <p class="stat-value" id="totalSales">0 ريال</p>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-title">أحدث العملاء المضافين</div>
+                    <div class="table-container">
+                        <table id="recentCustomersTable">
+                            <thead>
+                                <tr>
+                                    <th>اسم العميل</th>
+                                    <th>المنطقة</th>
+                                    <th>عدد الأسطوانات</th>
+                                    <th>تاريخ الحجز</th>
+                                    <th>الحالة</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- إدارة المناطق -->
+            <div id="regions" class="content-section">
+                <h2><i class="fas fa-map-marker-alt"></i> إدارة المناطق</h2>
+                <div class="card">
+                    <div class="card-title">إضافة منطقة جديدة</div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="regionName">اسم المنطقة:</label>
+                            <input type="text" id="regionName" placeholder="أدخل اسم المنطقة">
+                        </div>
+                    </div>
+                    <button onclick="addRegion()" class="success">
+                        <i class="fas fa-plus"></i> إضافة منطقة
+                    </button>
+                </div>
+                
+                <div class="card">
+                    <div class="card-title">المناطق المضافة</div>
+                    <div class="table-container">
+                        <table id="regionsTable">
+                            <thead>
+                                <tr>
+                                    <th>اسم المنطقة</th>
+                                    <th>عدد العملاء</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- إدارة العملاء -->
+            <div id="customers" class="content-section">
+                <h2><i class="fas fa-users"></i> إدارة العملاء</h2>
+                <div class="card">
+                    <div class="card-title">إضافة عميل جديد</div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="customerRegion">المنطقة:</label>
+                            <select id="customerRegion"></select>
+                        </div>
+                        <div class="form-group">
+                            <label for="customerName">اسم العميل:</label>
+                            <input type="text" id="customerName" placeholder="أدخل اسم العميل">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="cylinderCount">عدد الأسطوانات:</label>
+                            <input type="number" id="cylinderCount" min="1" placeholder="عدد الأسطوانات">
+                        </div>
+                        <div class="form-group">
+                            <label for="reservationDate">تاريخ الحجز:</label>
+                            <input type="date" id="reservationDate">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="amountPaid">المبلغ المدفوع:</label>
+                            <input type="number" id="amountPaid" step="0.01" placeholder="المبلغ المدفوع">
+                        </div>
+                        <div class="form-group">
+                            <label for="totalAmount">المبلغ الإجمالي:</label>
+                            <input type="number" id="totalAmount" step="0.01" placeholder="المبلغ الإجمالي">
+                        </div>
+                    </div>
+                    
+                    <button onclick="addCustomer()" class="success">
+                        <i class="fas fa-plus"></i> إضافة عميل
+                    </button>
+                </div>
+                
+                <div class="card">
+                    <div class="card-title">العملاء</div>
+                    <div class="form-group">
+                        <label for="filterRegion">تصفية حسب المنطقة:</label>
+                        <select id="filterRegion" onchange="loadCustomers()">
+                            <option value="">جميع المناطق</option>
+                        </select>
+                    </div>
+                    
+                    <div class="table-container">
+                        <table id="customersTable">
+                            <thead>
+                                <tr>
+                                    <th>اسم العميل</th>
+                                    <th>المنطقة</th>
+                                    <th>الأسطوانات</th>
+                                    <th>تاريخ الحجز</th>
+                                    <th>المدفوع</th>
+                                    <th>المتبقي</th>
+                                    <th>الحالة</th>
+                                    <th class="desktop-actions">الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- إدارة المخزون -->
+            <div id="inventory" class="content-section">
+                <h2><i class="fas fa-warehouse"></i> إدارة المخزون</h2>
+                <div class="card">
+                    <div class="card-title">تعديل المخزون الحالي</div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="emptyCylindersInput">عدد الأسطوانات الفارغة:</label>
+                            <input type="number" id="emptyCylindersInput" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="fullCylindersInput">عدد الأسطوانات المليان:</label>
+                            <input type="number" id="fullCylindersInput" min="0">
+                        </div>
+                    </div>
+                    <button onclick="updateInventory()" class="success">
+                        <i class="fas fa-sync"></i> تحديث المخزون
+                    </button>
+                </div>
+                
+                <div class="card">
+                    <div class="card-title">سجل الاستهلاك</div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="consumptionDate">التاريخ:</label>
+                            <input type="date" id="consumptionDate">
+                        </div>
+                        <div class="form-group">
+                            <label for="consumptionCount">عدد الأسطوانات المستهلكة:</label>
+                            <input type="number" id="consumptionCount" min="1" placeholder="عدد الأسطوانات المستهلكة">
+                        </div>
+                    </div>
+                    <button onclick="addConsumption()" class="warning">
+                        <i class="fas fa-plus"></i> إضافة استهلاك
+                    </button>
+                </div>
+                
+                <div class="card">
+                    <div class="card-title">سجل التعديلات</div>
+                    <div class="table-container">
+                        <table id="inventoryTable">
+                            <thead>
+                                <tr>
+                                    <th>التاريخ</th>
+                                    <th>النوع</th>
+                                    <th>الكمية</th>
+                                    <th>الرصيد بعد التعديل</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- التقارير -->
+            <div id="reports" class="content-section">
+                <h2><i class="fas fa-chart-bar"></i> التقارير</h2>
+                <div class="card">
+                    <div class="card-title">إعداد التقرير</div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="reportType">نوع التقرير:</label>
+                            <select id="reportType" onchange="updateReport()">
+                                <option value="sales">تقارير المبيعات</option>
+                                <option value="inventory">تقارير المخزون</option>
+                                <option value="profit">تقارير الأرباح</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="reportDateFrom">من تاريخ:</label>
+                            <input type="date" id="reportDateFrom">
+                        </div>
+                        <div class="form-group">
+                            <label for="reportDateTo">إلى تاريخ:</label>
+                            <input type="date" id="reportDateTo">
+                        </div>
+                    </div>
+                    
+                    <button onclick="generateReport()">
+                        <i class="fas fa-file-pdf"></i> عرض التقرير
+                    </button>
+                </div>
+                
+                <div class="card">
+                    <div class="card-title">نتائج التقرير</div>
+                    <div id="reportResults"></div>
+                </div>
+            </div>
+
+            <!-- إدارة المستخدمين -->
+            <div id="users" class="content-section">
+                <h2><i class="fas fa-user-cog"></i> إدارة المستخدمين</h2>
+                <div class="card">
+                    <div class="card-title">إضافة مستخدم جديد</div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="newUsername">اسم المستخدم:</label>
+                            <input type="text" id="newUsername" placeholder="أدخل اسم المستخدم">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="newPassword">كلمة المرور:</label>
+                            <input type="password" id="newPassword" placeholder="أدخل كلمة المرور">
+                        </div>
+                        <div class="form-group">
+                            <label for="confirmPassword">تأكيد كلمة المرور:</label>
+                            <input type="password" id="confirmPassword" placeholder="أكد كلمة المرور">
+                        </div>
+                    </div>
+                    
+                    <button onclick="addUser()" class="success">
+                        <i class="fas fa-plus"></i> إضافة مستخدم
+                    </button>
+                </div>
+                
+                <div class="card">
+                    <div class="card-title">المستخدمون</div>
+                    <div class="table-container">
+                        <table id="usersTable">
+                            <thead>
+                                <tr>
+                                    <th>اسم المستخدم</th>
+                                    <th>تاريخ الإضافة</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // بيانات التخزين المحلي
+        let users = JSON.parse(localStorage.getItem('cylinderSystemUsers')) || [{username: 'admin', password: 'admin', createdAt: new Date().toISOString()}];
+        let regions = JSON.parse(localStorage.getItem('cylinderSystemRegions')) || [];
+        let customers = JSON.parse(localStorage.getItem('cylinderSystemCustomers')) || [];
+        let inventory = JSON.parse(localStorage.getItem('cylinderSystemInventory')) || {empty: 0, full: 0, history: []};
+        let currentUser = null;
+
+        // تهيئة الصفحة عند التحميل
+        window.onload = function() {
+            // إذا كان هناك مستخدم مسجل دخوله بالفعل
+            const loggedInUser = localStorage.getItem('cylinderSystemCurrentUser');
+            if (loggedInUser) {
+                currentUser = JSON.parse(loggedInUser);
+                showMainSystem();
+            }
+            
+            // تعيين تاريخ اليوم كقيمة افتراضية
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('reservationDate').value = today;
+            document.getElementById('consumptionDate').value = today;
+            document.getElementById('reportDateFrom').value = today;
+            document.getElementById('reportDateTo').value = today;
+            
+            updateDashboard();
+            loadRegions();
+            loadCustomers();
+            loadInventory();
+            loadUsers();
+        };
+
+        // تسجيل الدخول
+        function login() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            const user = users.find(u => u.username === username && u.password === password);
+            if (user) {
+                currentUser = user;
+                localStorage.setItem('cylinderSystemCurrentUser', JSON.stringify(user));
+                showMainSystem();
+            } else {
+                alert('اسم المستخدم أو كلمة المرور غير صحيحة');
+            }
+        }
+
+        // تسجيل الخروج
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('cylinderSystemCurrentUser');
+            document.getElementById('mainSystem').style.display = 'none';
+            document.getElementById('loginPage').style.display = 'block';
+        }
+
+        // عرض النظام الرئيسي
+        function showMainSystem() {
+            document.getElementById('loginPage').style.display = 'none';
+            document.getElementById('mainSystem').style.display = 'block';
+        }
+
+        // تبديل التبويبات
+        function switchTab(tabName) {
+            // إخفاء كل المحتويات
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // إلغاء تنشيط كل التبويبات
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // إظهار المحتوى المحدد وتنشيط التبويب
+            document.getElementById(tabName).classList.add('active');
+            document.querySelector(`.tab:nth-child(${getTabIndex(tabName)})`).classList.add('active');
+            
+            // تحديث المحتوى حسب التبويب
+            if (tabName === 'dashboard') updateDashboard();
+            if (tabName === 'regions') loadRegions();
+            if (tabName === 'customers') {
+                loadRegionsDropdown();
+                loadCustomers();
+            }
+            if (tabName === 'inventory') loadInventory();
+            if (tabName === 'users') loadUsers();
+        }
+
+        // الحصول على فهرس التبويب
+        function getTabIndex(tabName) {
+            const tabs = ['dashboard', 'regions', 'customers', 'inventory', 'reports', 'users'];
+            return tabs.indexOf(tabName) + 1;
+        }
+
+        // تحديث لوحة التحكم
+        function updateDashboard() {
+            const totalCustomers = customers.length;
+            const emptyCylinders = inventory.empty;
+            const fullCylinders = inventory.full;
+            
+            // حساب إجمالي المبيعات
+            const totalSales = customers.reduce((sum, customer) => sum + parseFloat(customer.amountPaid || 0), 0);
+            
+            document.getElementById('totalCustomers').textContent = totalCustomers;
+            document.getElementById('emptyCylinders').textContent = emptyCylinders;
+            document.getElementById('fullCylinders').textContent = fullCylinders;
+            document.getElementById('totalSales').textContent = totalSales.toFixed(2) + ' ريال';
+            
+            // تحديث أحدث العملاء
+            loadRecentCustomers();
+        }
+
+        // تحميل أحدث العملاء
+        function loadRecentCustomers() {
+            const recentCustomersTable = document.querySelector('#recentCustomersTable tbody');
+            recentCustomersTable.innerHTML = '';
+            
+            // الحصول على أحدث 5 عملاء
+            const recentCustomers = [...customers]
+                .sort((a, b) => new Date(b.reservationDate) - new Date(a.reservationDate))
+                .slice(0, 5);
+            
+            recentCustomers.forEach(customer => {
+                const region = regions.find(r => r.id === customer.regionId);
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${customer.name}</td>
+                    <td>${region ? region.name : 'غير معروف'}</td>
+                    <td>${customer.cylinderCount}</td>
+                    <td>${customer.reservationDate}</td>
+                    <td><span class="status-badge ${customer.status === 'محجوز' ? 'status-reserved' : 'status-delivered'}">${customer.status}</span></td>
+                `;
+                recentCustomersTable.appendChild(row);
+            });
+        }
+
+        // إضافة منطقة
+        function addRegion() {
+            const regionName = document.getElementById('regionName').value.trim();
+            
+            if (!regionName) {
+                alert('يرجى إدخال اسم المنطقة');
+                return;
+            }
+            
+            if (regions.some(region => region.name === regionName)) {
+                alert('هذه المنطقة موجودة بالفعل');
+                return;
+            }
+            
+            regions.push({
+                id: Date.now(),
+                name: regionName
+            });
+            
+            localStorage.setItem('cylinderSystemRegions', JSON.stringify(regions));
+            document.getElementById('regionName').value = '';
+            loadRegions();
+            loadRegionsDropdown();
+            updateDashboard();
+        }
+
+        // تحميل المناطق
+        function loadRegions() {
+            const regionsTable = document.querySelector('#regionsTable tbody');
+            regionsTable.innerHTML = '';
+            
+            regions.forEach(region => {
+                const regionCustomers = customers.filter(customer => customer.regionId === region.id);
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${region.name}</td>
+                    <td>${regionCustomers.length}</td>
+                    <td class="desktop-actions">
+                        <button onclick="editRegion(${region.id})"><i class="fas fa-edit"></i> تعديل</button>
+                        <button class="danger" onclick="deleteRegion(${region.id})"><i class="fas fa-trash"></i> حذف</button>
+                    </td>
+                    <td class="mobile-actions">
+                        <button onclick="editRegion(${region.id})"><i class="fas fa-edit"></i></button>
+                        <button class="danger" onclick="deleteRegion(${region.id})"><i class="fas fa-trash"></i></button>
+                    </td>
+                `;
+                regionsTable.appendChild(row);
+            });
+        }
+
+        // تحميل قائمة المناطق في dropdown
+        function loadRegionsDropdown() {
+            const dropdown = document.getElementById('customerRegion');
+            const filterDropdown = document.getElementById('filterRegion');
+            
+            dropdown.innerHTML = '<option value="">اختر المنطقة</option>';
+            filterDropdown.innerHTML = '<option value="">جميع المناطق</option>';
+            
+            regions.forEach(region => {
+                const option = document.createElement('option');
+                option.value = region.id;
+                option.textContent = region.name;
+                dropdown.appendChild(option.cloneNode(true));
+                filterDropdown.appendChild(option);
+            });
+        }
+
+        // تعديل منطقة
+        function editRegion(regionId) {
+            const region = regions.find(r => r.id === regionId);
+            const newName = prompt('أدخل الاسم الجديد للمنطقة:', region.name);
+            
+            if (newName && newName.trim()) {
+                region.name = newName.trim();
+                localStorage.setItem('cylinderSystemRegions', JSON.stringify(regions));
+                loadRegions();
+                loadRegionsDropdown();
+                loadCustomers();
+            }
+        }
+
+        // حذف منطقة
+        function deleteRegion(regionId) {
+            if (confirm('هل أنت متأكد من حذف هذه المنطقة؟ سيتم حذف جميع العملاء المرتبطين بها.')) {
+                // حذف العملاء المرتبطين بالمنطقة
+                customers = customers.filter(customer => customer.regionId !== regionId);
+                localStorage.setItem('cylinderSystemCustomers', JSON.stringify(customers));
+                
+                // حذف المنطقة
+                regions = regions.filter(region => region.id !== regionId);
+                localStorage.setItem('cylinderSystemRegions', JSON.stringify(regions));
+                
+                loadRegions();
+                loadRegionsDropdown();
+                loadCustomers();
+                updateDashboard();
+            }
+        }
+
+        // إضافة عميل
+        function addCustomer() {
+            const regionId = document.getElementById('customerRegion').value;
+            const name = document.getElementById('customerName').value.trim();
+            const cylinderCount = document.getElementById('cylinderCount').value;
+            const reservationDate = document.getElementById('reservationDate').value;
+            const amountPaid = document.getElementById('amountPaid').value || 0;
+            const totalAmount = document.getElementById('totalAmount').value || 0;
+            
+            if (!regionId || !name || !cylinderCount || !reservationDate) {
+                alert('يرجى ملء جميع الحقول المطلوبة');
+                return;
+            }
+            
+            // إضافة العميل حتى لو كان المخزون فارغًا
+            customers.push({
+                id: Date.now(),
+                regionId: parseInt(regionId),
+                name: name,
+                cylinderCount: parseInt(cylinderCount),
+                reservationDate: reservationDate,
+                amountPaid: parseFloat(amountPaid),
+                totalAmount: parseFloat(totalAmount),
+                status: 'محجوز',
+                deliveryDate: null
+            });
+            
+            // إضافة الأسطوانات إلى المخزون الفارغ (حسب الطلب)
+            inventory.empty += parseInt(cylinderCount);
+            inventory.history.push({
+                date: new Date().toISOString().split('T')[0],
+                type: 'إضافة من عميل',
+                quantity: parseInt(cylinderCount),
+                balance: inventory.empty
+            });
+            
+            localStorage.setItem('cylinderSystemCustomers', JSON.stringify(customers));
+            localStorage.setItem('cylinderSystemInventory', JSON.stringify(inventory));
+            
+            // مسح الحقول
+            document.getElementById('customerName').value = '';
+            document.getElementById('cylinderCount').value = '';
+            document.getElementById('reservationDate').value = '';
+            document.getElementById('amountPaid').value = '';
+            document.getElementById('totalAmount').value = '';
+            
+            loadCustomers();
+            loadInventory();
+            updateDashboard();
+            
+            alert('تم إضافة العميل بنجاح وإضافة الأسطوانات إلى المخزون الفارغ');
+        }
+
+        // تحميل العملاء
+        function loadCustomers() {
+            const customersTable = document.querySelector('#customersTable tbody');
+            customersTable.innerHTML = '';
+            
+            const regionId = document.getElementById('filterRegion')?.value;
+            let filteredCustomers = customers;
+            
+            if (regionId) {
+                filteredCustomers = customers.filter(customer => customer.regionId === parseInt(regionId));
+            }
+            
+            filteredCustomers.forEach(customer => {
+                const region = regions.find(r => r.id === customer.regionId);
+                const remainingAmount = customer.totalAmount - customer.amountPaid;
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${customer.name}</td>
+                    <td>${region ? region.name : 'غير معروف'}</td>
+                    <td>${customer.cylinderCount}</td>
+                    <td>${customer.reservationDate}</td>
+                    <td>${customer.amountPaid.toFixed(2)}</td>
+                    <td>${remainingAmount.toFixed(2)}</td>
+                    <td><span class="status-badge ${customer.status === 'محجوز' ? 'status-reserved' : 'status-delivered'}">${customer.status}</span></td>
+                    <td class="desktop-actions">
+                        ${customer.status === 'محجوز' ? 
+                          `<button class="success" onclick="deliverCustomer(${customer.id})"><i class="fas fa-check"></i> تسليم</button>` : 
+                          `<button onclick="showCustomerDetails(${customer.id})"><i class="fas fa-info"></i> تفاصيل</button>                    `}
+                        <button onclick="editCustomer(${customer.id})"><i class="fas fa-edit"></i> تعديل</button>
+                        <button class="danger" onclick="deleteCustomer(${customer.id})"><i class="fas fa-trash"></i> حذف</button>
+                    </td>
+                    <td class="mobile-actions">
+                        ${customer.status === 'محجوز' ? 
+                          `<button class="success" onclick="deliverCustomer(${customer.id})"><i class="fas fa-check"></i></button>` : 
+                          `<button onclick="showCustomerDetails(${customer.id})"><i class="fas fa-info"></i></button>`}
+                        <button onclick="editCustomer(${customer.id})"><i class="fas fa-edit"></i></button>
+                        <button class="danger" onclick="deleteCustomer(${customer.id})"><i class="fas fa-trash"></i></button>
+                    </td>
+                `;
+                customersTable.appendChild(row);
+            });
+        }
+
+        // تسليم العميل
+        function deliverCustomer(customerId) {
+            const customer = customers.find(c => c.id === customerId);
+            if (!customer) return;
+            
+            const deliveryDate = prompt('أدخل تاريخ التسليم (YYYY-MM-DD):', new Date().toISOString().split('T')[0]);
+            if (!deliveryDate) return;
+            
+            customer.status = 'تم التسليم';
+            customer.deliveryDate = deliveryDate;
+            
+            // تحويل الأسطوانات من فارغة إلى مليان عند التسليم
+            inventory.empty -= customer.cylinderCount;
+            inventory.full += customer.cylinderCount;
+            
+            inventory.history.push({
+                date: deliveryDate,
+                type: 'تسليم عميل',
+                quantity: customer.cylinderCount,
+                balance: inventory.full
+            });
+            
+            localStorage.setItem('cylinderSystemCustomers', JSON.stringify(customers));
+            localStorage.setItem('cylinderSystemInventory', JSON.stringify(inventory));
+            
+            loadCustomers();
+            loadInventory();
+            updateDashboard();
+            
+            alert('تم تسليم العميل بنجاح وتحويل الأسطوانات إلى المخزون المليان');
+        }
+
+        // عرض تفاصيل العميل
+        function showCustomerDetails(customerId) {
+            const customer = customers.find(c => c.id === customerId);
+            if (!customer) return;
+            
+            const region = regions.find(r => r.id === customer.regionId);
+            const remainingAmount = customer.totalAmount - customer.amountPaid;
+            
+            alert(`
+                تفاصيل العميل:
+                الاسم: ${customer.name}
+                المنطقة: ${region ? region.name : 'غير معروف'}
+                عدد الأسطوانات: ${customer.cylinderCount}
+                تاريخ الحجز: ${customer.reservationDate}
+                تاريخ التسليم: ${customer.deliveryDate || 'لم يتم التسليم بعد'}
+                المبلغ المدفوع: ${customer.amountPaid.toFixed(2)}
+                المبلغ الإجمالي: ${customer.totalAmount.toFixed(2)}
+                المتبقي: ${remainingAmount.toFixed(2)}
+                الحالة: ${customer.status}
+            `);
+        }
+
+        // تعديل العميل
+        function editCustomer(customerId) {
+            const customer = customers.find(c => c.id === customerId);
+            if (!customer) return;
+            
+            const newAmountPaid = prompt('أدخل المبلغ المدفوع الإضافي:', '0');
+            if (newAmountPaid === null) return;
+            
+            const additionalAmount = parseFloat(newAmountPaid) || 0;
+            customer.amountPaid += additionalAmount;
+            
+            localStorage.setItem('cylinderSystemCustomers', JSON.stringify(customers));
+            loadCustomers();
+            updateDashboard();
+            
+            alert('تم تحديث المبلغ المدفوع بنجاح');
+        }
+
+        // حذف العميل
+        function deleteCustomer(customerId) {
+            if (confirm('هل أنت متأكد من حذف هذا العميل؟')) {
+                const customer = customers.find(c => c.id === customerId);
+                if (customer) {
+                    // إعادة الأسطوانات إلى المخزون إذا كان الطلب محجوزاً
+                    if (customer.status === 'محجوز') {
+                        inventory.empty -= customer.cylinderCount;
+                        inventory.history.push({
+                            date: new Date().toISOString().split('T')[0],
+                            type: 'حذف عميل',
+                            quantity: customer.cylinderCount,
+                            balance: inventory.empty
+                        });
+                        localStorage.setItem('cylinderSystemInventory', JSON.stringify(inventory));
+                    }
+                    
+                    customers = customers.filter(c => c.id !== customerId);
+                    localStorage.setItem('cylinderSystemCustomers', JSON.stringify(customers));
+                    
+                    loadCustomers();
+                    loadInventory();
+                    updateDashboard();
+                    
+                    alert('تم حذف العميل بنجاح');
+                }
+            }
+        }
+
+        // تحديث المخزون
+        function updateInventory() {
+            const empty = parseInt(document.getElementById('emptyCylindersInput').value) || 0;
+            const full = parseInt(document.getElementById('fullCylindersInput').value) || 0;
+            
+            if (empty < 0 || full < 0) {
+                alert('القيم يجب أن تكون أرقاماً صحيحة غير سالبة');
+                return;
+            }
+            
+            // تسجيل التغيير
+            if (empty !== inventory.empty) {
+                const change = empty - inventory.empty;
+                inventory.history.push({
+                    date: new Date().toISOString().split('T')[0],
+                    type: change > 0 ? 'إضافة فارغة' : 'سحب فارغة',
+                    quantity: Math.abs(change),
+                    balance: empty
+                });
+            }
+            
+            if (full !== inventory.full) {
+                const change = full - inventory.full;
+                inventory.history.push({
+                    date: new Date().toISOString().split('T')[0],
+                    type: change > 0 ? 'إضافة مليان' : 'سحب مليان',
+                    quantity: Math.abs(change),
+                    balance: full
+                });
+            }
+            
+            inventory.empty = empty;
+            inventory.full = full;
+            
+            localStorage.setItem('cylinderSystemInventory', JSON.stringify(inventory));
+            
+            document.getElementById('emptyCylindersInput').value = '';
+            document.getElementById('fullCylindersInput').value = '';
+            
+            loadInventory();
+            updateDashboard();
+            
+            alert('تم تحديث المخزون بنجاح');
+        }
+
+        // إضافة استهلاك
+        function addConsumption() {
+            const date = document.getElementById('consumptionDate').value;
+            const count = parseInt(document.getElementById('consumptionCount').value) || 0;
+            
+            if (!date || count <= 0) {
+                alert('يرجى إدخال تاريخ وكمية صحيحة');
+                return;
+            }
+            
+            if (count > inventory.full) {
+                alert('لا يوجد عدد كافٍ من الأسطوانات المليان في المخزون');
+                return;
+            }
+            
+            inventory.full -= count;
+            inventory.empty += count;
+            
+            inventory.history.push({
+                date: date,
+                type: 'استهلاك',
+                quantity: count,
+                balance: inventory.full
+            });
+            
+            localStorage.setItem('cylinderSystemInventory', JSON.stringify(inventory));
+            
+            document.getElementById('consumptionDate').value = '';
+            document.getElementById('consumptionCount').value = '';
+            
+            loadInventory();
+            updateDashboard();
+            
+            alert('تم تسجيل الاستهلاك بنجاح');
+        }
+
+        // تحميل المخزون
+        function loadInventory() {
+            document.getElementById('emptyCylindersInput').value = inventory.empty;
+            document.getElementById('fullCylindersInput').value = inventory.full;
+            
+            const inventoryTable = document.querySelector('#inventoryTable tbody');
+            inventoryTable.innerHTML = '';
+            
+            // عرض آخر 20 حركة فقط
+            const recentHistory = [...inventory.history].reverse().slice(0, 20);
+            
+            recentHistory.forEach(record => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${record.date}</td>
+                    <td>${record.type}</td>
+                    <td>${record.quantity}</td>
+                    <td>${record.balance}</td>
+                `;
+                inventoryTable.appendChild(row);
+            });
+        }
+
+        // إنشاء تقرير
+        function generateReport() {
+            const reportType = document.getElementById('reportType').value;
+            const dateFrom = document.getElementById('reportDateFrom').value;
+            const dateTo = document.getElementById('reportDateTo').value;
+            
+            let results = '';
+            
+            if (reportType === 'sales') {
+                let filteredCustomers = customers;
+                if (dateFrom && dateTo) {
+                    filteredCustomers = customers.filter(c => 
+                        c.reservationDate >= dateFrom && c.reservationDate <= dateTo
+                    );
+                }
+                
+                const totalSales = filteredCustomers.reduce((sum, c) => sum + c.amountPaid, 0);
+                const totalRemaining = filteredCustomers.reduce((sum, c) => sum + (c.totalAmount - c.amountPaid), 0);
+                const deliveredCount = filteredCustomers.filter(c => c.status === 'تم التسليم').length;
+                const reservedCount = filteredCustomers.filter(c => c.status === 'محجوز').length;
+                
+                results = `
+                    <h3>تقرير المبيعات</h3>
+                    <p>الفترة: ${dateFrom || 'البداية'} إلى ${dateTo || 'النهاية'}</p>
+                    <div class="stats-container">
+                        <div class="stat-box">
+                            <h3>عدد العملاء</h3>
+                            <p class="stat-value">${filteredCustomers.length}</p>
+                        </div>
+                        <div class="stat-box">
+                            <h3>تم التسليم</h3>
+                            <p class="stat-value">${deliveredCount}</p>
+                        </div>
+                        <div class="stat-box">
+                            <h3>محجوز</h3>
+                            <p class="stat-value">${reservedCount}</p>
+                        </div>
+                        <div class="stat-box">
+                            <h3>إجمالي المبيعات</h3>
+                            <p class="stat-value">${totalSales.toFixed(2)} ريال</p>
+                        </div>
+                    </div>
+                    <p>إجمالي المتبقي: ${totalRemaining.toFixed(2)} ريال</p>
+                `;
+            } 
+            else if (reportType === 'inventory') {
+                let filteredHistory = inventory.history;
+                if (dateFrom && dateTo) {
+                    filteredHistory = inventory.history.filter(r => 
+                        r.date >= dateFrom && r.date <= dateTo
+                    );
+                }
+                
+                results = `
+                    <h3>تقرير حركة المخزون</h3>
+                    <p>الفترة: ${dateFrom || 'البداية'} إلى ${dateTo || 'النهاية'}</p>
+                    <p>عدد الحركات: ${filteredHistory.length}</p>
+                `;
+                
+                if (filteredHistory.length > 0) {
+                    results += '<div class="table-container"><table><thead><tr><th>التاريخ</th><th>النوع</th><th>الكمية</th><th>الرصيد</th></tr></thead><tbody>';
+                    
+                    filteredHistory.forEach(record => {
+                        results += `
+                            <tr>
+                                <td>${record.date}</td>
+                                <td>${record.type}</td>
+                                <td>${record.quantity}</td>
+                                <td>${record.balance}</td>
+                            </tr>
+                        `;
+                    });
+                    
+                    results += '</tbody></table></div>';
+                }
+            }
+            else if (reportType === 'profit') {
+                // حساب الأرباح (هذا مثال مبسط، يمكن تطويره حسب الحاجة)
+                let filteredCustomers = customers;
+                if (dateFrom && dateTo) {
+                    filteredCustomers = customers.filter(c => 
+                        c.reservationDate >= dateFrom && c.reservationDate <= dateTo
+                    );
+                }
+                
+                const totalSales = filteredCustomers.reduce((sum, c) => sum + c.amountPaid, 0);
+                const estimatedCost = filteredCustomers.reduce((sum, c) => sum + (c.cylinderCount * 50), 0); // افتراضي 50 لكل أسطوانة كتكلفة
+                const profit = totalSales - estimatedCost;
+                
+                results = `
+                    <h3>تقرير الأرباح</h3>
+                    <p>الفترة: ${dateFrom || 'البداية'} إلى ${dateTo || 'النهاية'}</p>
+                    <div class="stats-container">
+                        <div class="stat-box">
+                            <h3>إجمالي المبيعات</h3>
+                            <p class="stat-value">${totalSales.toFixed(2)} ريال</p>
+                        </div>
+                        <div class="stat-box">
+                            <h3>التكلفة المقدرة</h3>
+                            <p class="stat-value">${estimatedCost.toFixed(2)} ريال</p>
+                        </div>
+                        <div class="stat-box">
+                            <h3>صافي الربح</h3>
+                            <p class="stat-value">${profit.toFixed(2)} ريال</p>
+                        </div>
+                        <div class="stat-box">
+                            <h3>هامش الربح</h3>
+                            <p class="stat-value">${totalSales > 0 ? (profit / totalSales * 100).toFixed(2) : 0}%</p>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            document.getElementById('reportResults').innerHTML = results;
+        }
+
+        // تحديث التقرير عند تغيير النوع
+        function updateReport() {
+            document.getElementById('reportResults').innerHTML = '';
+        }
+
+        // إضافة مستخدم
+        function addUser() {
+            const username = document.getElementById('newUsername').value.trim();
+            const password = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            
+            if (!username || !password) {
+                alert('يرجى إدخال اسم المستخدم وكلمة المرور');
+                return;
+            }
+            
+            if (password !== confirmPassword) {
+                alert('كلمة المرور وتأكيدها غير متطابقين');
+                return;
+            }
+            
+            if (users.some(u => u.username === username)) {
+                alert('اسم المستخدم موجود بالفعل');
+                return;
+            }
+            
+            users.push({
+                username: username,
+                password: password,
+                createdAt: new Date().toISOString()
+            });
+            
+            localStorage.setItem('cylinderSystemUsers', JSON.stringify(users));
+            
+            document.getElementById('newUsername').value = '';
+            document.getElementById('newPassword').value = '';
+            document.getElementById('confirmPassword').value = '';
+            
+            loadUsers();
+            
+            alert('تم إضافة المستخدم بنجاح');
+        }
+
+        // تحميل المستخدمين
+        function loadUsers() {
+            const usersTable = document.querySelector('#usersTable tbody');
+            usersTable.innerHTML = '';
+            
+            users.forEach(user => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${user.username}</td>
+                    <td>${new Date(user.createdAt).toLocaleDateString()}</td>
+                    <td class="desktop-actions">
+                        ${user.username !== 'admin' ? 
+                          `<button class="danger" onclick="deleteUser('${user.username}')"><i class="fas fa-trash"></i> حذف</button>` : 
+                          'لا يمكن حذف'}
+                    </td>
+                    <td class="mobile-actions">
+                        ${user.username !== 'admin' ? 
+                          `<button class="danger" onclick="deleteUser('${user.username}')"><i class="fas fa-trash"></i></button>` : 
+                          ''}
+                    </td>
+                `;
+                usersTable.appendChild(row);
+            });
+        }
+
+        // حذف مستخدم
+        function deleteUser(username) {
+            if (username === 'admin') {
+                alert('لا يمكن حذف المستخدم admin');
+                return;
+            }
+            
+            if (confirm('هل أنت متأكد من حذف هذا المستخدم؟')) {
+                users = users.filter(u => u.username !== username);
+                localStorage.setItem('cylinderSystemUsers', JSON.stringify(users));
+                loadUsers();
+                
+                alert('تم حذف المستخدم بنجاح');
+            }
+        }
+    </script>
+</body>
+</html>
